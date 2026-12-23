@@ -1,10 +1,10 @@
-import os
+
 import numpy as np
 import pytest
 from app1 import create_app, database_uri
-from analysis_service import evaluate, calibrated_model
+from analysis_service import evaluate
 from benchmarks import load_benchmarks
-from portable import load
+from portable import export, load
 from sklearn.metrics import classification_report
 
 
@@ -26,13 +26,15 @@ def test_health():
     assert app.test_client().get("/health").json == {"status":"ok"}
 
 
-def test_portable_parity(monkeypatch):
+def test_portable_parity(tmp_path):
     import joblib
     from benchmarks import ROOT
     from contextual import features
     from threadpoolctl import threadpool_limits
     reference = joblib.load(ROOT / "calibrated.joblib")
-    portable = load()
+    artifact = tmp_path / "model.safetensors"
+    export(reference, artifact)
+    portable = load(artifact)
     data,_ = load_benchmarks()
     rows = [r["content"] for batch in data.values() for r in batch]
     rows.extend(["", "a", "Nice NICE nice app", "ça va?", "🎁", "testing "*400])
