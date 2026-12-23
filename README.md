@@ -25,7 +25,7 @@ Open http://127.0.0.1:5000/signup and create an account. The default database li
 
 ## Analysis
 
-Use Try a new review for a single multiline review, independently of any selected file. For batches, paste one review per line or upload a UTF-8 CSV with a `content` header. The server accepts 1–500 nonblank reviews, up to 5,000 characters each and 12 MB per request. It collapses whitespace. Export includes only visible rows. The history page shows the latest 50 batch totals for the current account. The database retains earlier counts. Contact messages and email addresses are stored in the message table for operator review. No email is sent.
+Use Try a new review for a single multiline review, independently of any selected file. For batches, paste one review per line or upload a UTF-8 CSV with a `content` header. The server accepts 1–500 nonblank reviews, up to 5,000 characters each and 12 MB per request. It collapses whitespace. CSV export includes only visible rows. PDF and Excel use the full batch. The history page shows the latest 50 batch totals for the current account. The database retains earlier counts. Contact messages and email addresses are stored in the message table for operator review. No email is sent.
 
 Authenticated POST requests to `/predictions` require the session cookie and the `X-CSRFToken` header from the dashboard form. Send multipart field `file` or JSON such as `{"reviewText":"Great app\nVery slow"}`. The response includes a counts object and an ordered results array with review, sentiment, confidence percentage and topics. Invalid input returns 400. Sign in before submitting. The dashboard handles this automatically.
 
@@ -37,13 +37,22 @@ Topic detection is experimental. It labels clauses containing a small set of app
 
 Training replaces sentiment.joblib and transformer.py produces encoder.joblib. Restart the server after retraining. Load only trusted locally generated artifacts. The dataset contains identifiers. Verify usage and redistribution rights before sharing it or making the repository public.
 
-## Deployment
+## Deploy on Railway
 
-Set environment variables in the process or deployment service. .env.example lists the names and is not automatically loaded. Set SECRET_KEY to an independently generated random secret of at least 32 bytes. Use HTTPS_ONLY=1 behind an HTTPS reverse proxy. For MySQL set DATABASE_URL to `mysql+mysqlconnector://USER:PASSWORD@HOST:3306/DATABASE` using URL-encoded credentials and a dedicated account. Create the database first. Startup creates missing tables but does not migrate existing schemas. Back up existing data before switching. Local SQLite accounts are separate from MySQL accounts.
+The container runs without retraining. It includes the four-class parameters in `senti-v1.safetensors` and downloads the public MiniLM base model and tokenizer at build time. The build checks SHA-256 digests against `source_hashes.json` and runs a model prediction. No Hugging Face token is required. Source datasets and local databases stay out of the image.
 
-Use `waitress-serve --listen=127.0.0.1:8080 --call app1:create_app` from the activated environment. Alternatively build after training with `docker build -t senti .` and run with `docker run --env-file .env -v senti-data:/app/instance -p 127.0.0.1:8080:8080 senti`. The Docker image excludes training data. Use a Linux-built model for Linux deployments if portability issues arise. Rate limits are per process and remote IP by default. For multiple workers configure shared limiter storage and its driver, and configure trusted proxy handling for client addresses.
+1. Check the workspace plan and available project, volume and service slots. This setup uses one web service and one PostgreSQL service with its own volume. The Docker workflow tests a single CPU and 512 MiB of memory.
+2. In an empty Railway project, provision PostgreSQL and connect a web service to this repository on `master`. Use the root Dockerfile with no custom start command.
+3. Set the web service's `DATABASE_URL` to the private reference `${{Postgres.DATABASE_URL}}`, adjusting the service name if necessary. Use a fresh database. The server creates missing tables. It does not migrate existing schemas. No external PostgreSQL account is needed.
+4. Generate a random `SECRET_KEY` once, for example with `python -c "import secrets; print(secrets.token_hex(32))"`. Store the result only as a Railway service secret. Railway supplies `PORT` and `RAILWAY_ENVIRONMENT_ID`. The latter enables secure session cookies and rejects startup without PostgreSQL and a persistent key.
+5. Set the web health check path to `/health` and its timeout to 180 seconds. Generate a public HTTPS domain for the web service only. The server loads the model before accepting connections. The health endpoint checks database connectivity. The first request after idle sleep may take longer.
+6. Confirm the health endpoint returns HTTP 200, register at `/signup`, and check a single review and a CSV. Local accounts do not transfer. Review usage in Railway, especially database storage. Production request logs include method, route name, status and elapsed time without review bodies.
 
-CI runs training and tests on Python 3.12. No automated publishing is configured.
+### Local production checks
+
+Use `docker build -t senti .` and `docker run --rm -p 127.0.0.1:8080:8080 senti` for a disposable SQLite demo. For a persistent database configure environment variables in the process or pass `--env-file .env`. The example file is not loaded automatically. Outside Railway, set `HTTPS_ONLY=1` behind HTTPS. The limiter uses process memory and the Railway edge client IP when hosted. For multiple instances use shared storage and its driver.
+
+The GitHub Actions Railway container workflow builds the image, launches it with an ephemeral PostgreSQL database, and tests registration, sign-in, a 500-row batch, dataset storage and exports. The regular Verify workflow rebuilds and tests training. After retraining, run `python portable.py` locally to regenerate the portable parameters before committing a model update. Never run the disposable smoke test against a live customer database.
 
 ## Dashboard and administration
 
