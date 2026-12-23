@@ -1,87 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentiment Polarity Prediction Service</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/Predictions.css') }}">
-</head>
-<body>
-    <header>
-        <div class="logo">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo">
-        </div>
-        <div class="header content">
-            <h1>Sentiment Polarity Prediction Service</h1>
-            <p>Providing accurate sentiment predictions based on customer reviews</p>
-        </div>
-        <nav>
-            <a href="{{ url_for('index') }}">Index</a>
-            <a href="{{ url_for('about') }}">About</a>
-            <a href="{{ url_for('logout') }}">Log out</a>
-            <a href="{{ url_for('contact') }}">Contact</a>
-        </nav>
-    </header>
-    <div class="container">
-        <h2>Predict Sentiment Polarity</h2>
-        <form id="reviewForm">
-            <label for="reviewText">Input Customer Reviews (up to 500 reviews, one per line):</label>
-            <textarea id="reviewText" name="reviewText" rows="10" placeholder="Enter your reviews here..." required></textarea>
-            <br>
-            <!--<label for="reviewURL">or Input URL of Website Containing Reviews:</label>
-            <input type="url" id="reviewURL" name="reviewURL" placeholder="Enter the URL here...">
-            <br>-->
-            <button type="button" onclick="submitPrediction()">Predict</button>
-        </form>
-        <div id="resultSection" style="display:none;">
-            <p id="reviewText"></p>
-            <p id="predictionResult"></p>
-            <p id="recommendation"></p>
-        </div>
-    </div>
-
-   <!-- {% if response %}
-    <p>Review: {{ response.review }}</p>
-    <p>Sentiment: {{ response.sentiment }}</p>
-    <p>Recommendation: {{ response.recommendation }}</p>
-    {% else %}
-    <p>No response available.</p>
-    {% endif %}-->
-
-    <footer>
-        <p>&copy; 2024 Sentiment Analysis. All rights reserved.</p>
-    </footer>
-
-    <script>
-        function submitPrediction() {
-            var reviewText = document.getElementById('reviewText').value; // Get the value from the textarea
-
-            if (!reviewText) {
-                alert('Please enter a review.');
-                return; // Prevent submission
-            }
-
-            fetch('/predictions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ reviewText: reviewText }) // Correctly send the review text
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.error) {
-                    alert('Error: ' + data.error);
-                } else {
-                    document.getElementById('reviewText').textContent = 'Review: ' + data.reviewText;
-                    document.getElementById('predictionResult').textContent = 'Sentiment: ' + data.sentiment;
-                    document.getElementById('recommendation').textContent = 'Recommendation: ' + data.recommendation;
-                    document.getElementById('resultSection').style.display = 'block';
-                }
-            })
-            .catch(error => console.error('Error:', error));
-        }
-    </script>    
-    
-</body>
-</html>
+{% extends "base.html" %}
+{% block body %}
+<small>WORKSPACE / REVIEW INTELLIGENCE</small>
+<h1>Review analysis</h1>
+<section class="quick"><form id="single"><label for="singleText">Try a new review</label>
+<div class="row"><textarea rows="2" id="singleText" maxlength="5000" required placeholder="Type one review here, including multiple sentences…"></textarea><button>Check sentiment →</button></div>
+<div id="singleResult" role="status">Independent of your batch. Line breaks stay in one review.</div></form></section>
+<div class="grid">
+<section><form id="batch"><input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+<div class="row"><label for="reviews">Review text</label><span>1–500 reviews</span></div>
+<textarea id="reviews" rows="5" placeholder="Paste one review per line, or upload a CSV below."></textarea>
+<div class="row"><label>CSV <input id="file" type="file" accept=".csv"></label><button>Analyze reviews →</button></div>
+<p>CSV replaces pasted text. Include <code>content</code> and optionally <code>expected_sentiment</code> for evaluation.</p>
+<div role="status" id="status"></div></form></section>
+<section id="overview"><small>SENTIMENT BREAKDOWN</small><h2 id="total">No reviews yet</h2>
+{% for label in ['positive','neutral','negative','mixed'] %}
+<button type="button" data-label="{{label}}">{{label|title}} <b>—</b></button>
+<progress class="{{label}}" max="100" value="0" aria-label="{{label}}"></progress>
+{% endfor %}
+<p>Choose a sentiment to filter the results.</p></section></div>
+<div id="output" hidden>
+<section><form class="row" id="save"><input id="name" required maxlength="100" placeholder="Dataset name" aria-label="Dataset name"><button>Save full batch</button></form><p id="saved">Optional. Saving stores all review text and labels in your account.</p></section>
+<section><div class="row"><h2>Recommended actions</h2><div><button id="pdf">PDF report ↓</button> <button id="xlsx">Excel report ↓</button></div></div>
+<p>Full batch · Ranked by the number of reviews with negative aspect predictions. Check the evidence before acting.</p><div id="actions"></div><div id="reportStatus" role="status"></div></section>
+<div class="grid" id="insights"></div><p>Aspects use keyword matches and clause predictions. Emotions are explicit language cues. Select a tag to search.</p>
+<section id="evaluation" hidden></section>
+<section><div class="row"><h2 id="shown"></h2><button id="download">Export CSV ↓</button></div>
+<div class="row"><input type="search" id="query" placeholder="Search reviews" aria-label="Search">
+<select id="filter" aria-label="Sentiment"><option value="">All sentiments</option><option>positive</option><option>neutral</option><option>negative</option><option>mixed</option></select>
+<select id="errors" aria-label="Checks"><option value="">All checks</option><option value="miss">Errors only</option><option value="high">Errors ≥80%</option><option value="uncertain">Uncertain</option><option value="low">Confidence &lt;60%</option></select></div>
+<p>Expand a review to inspect the evidence. Uncertain rows keep their best prediction and still count in scores.</p>
+<div class="scroll"><table><thead><tr><th>Review</th><th>Predicted</th><th>Expected</th><th>Confidence</th><th>Emotion</th><th>Aspects</th></tr></thead><tbody id="rows"></tbody></table></div></section></div>
+<script src="/static/dashboard.js"></script>
+{% endblock %}

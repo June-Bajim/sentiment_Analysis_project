@@ -1,0 +1,35 @@
+﻿review_id,content,expected_sentiment,previous,upgraded,confidence_percent,status,reason_for_review,change,tfidf,minilm
+2,The support number on the invoice is out of service.,negative,negative,neutral,76.0,classified,,regressed,neutral,neutral
+4,The first delivery went perfectly. The second was a disaster.,mixed,mixed,negative,44.3,uncertain,Confidence below 60%,regressed,negative,positive
+10,"Wonderful, another mandatory update that wipes my preferences.",negative,positive,mixed,51.6,uncertain,Confidence below 60%,still wrong,negative,positive
+11,I put together a whole school list in five minutes flat.,positive,positive,neutral,79.5,classified,,regressed,neutral,neutral
+12,"The headphones sound incredible, shame about the flimsy case.",mixed,neutral,neutral,38.0,uncertain,Confidence below 60%,still wrong,neutral,negative
+13,The courier photographed someone else's porch as proof of delivery.,negative,negative,neutral,74.7,classified,,regressed,negative,neutral
+16,It hasn't crashed once in the six months I've had it.,positive,neutral,negative,76.5,classified,,still wrong,negative,negative
+17,No one will tell me where my money went.,negative,negative,neutral,91.3,classified,,regressed,negative,neutral
+18,"I didn't expect a reply on Sunday, let alone such a helpful one!",positive,negative,mixed,28.4,uncertain,Confidence below 60%,still wrong,negative,neutral
+19,The seller sent a used charger in a sealed box.,negative,negative,neutral,97.1,classified,,regressed,neutral,neutral
+20,"A bit overpriced for me, otherwise a really nice bag.",mixed,positive,positive,78.6,classified,,still wrong,positive,positive
+21,Browsing is fun until the endless sign-in prompts start.,mixed,negative,positive,83.7,classified,,still wrong,neutral,positive
+22,Tiny grey lettering makes the order summary unreadable.,negative,positive,neutral,67.4,classified,,still wrong,negative,negative
+23,Changing my pickup slot couldn't have been simpler.,positive,neutral,neutral,53.0,uncertain,Confidence below 60%,still wrong,neutral,negative
+24,No trouble at all pairing my new phone with the account.,positive,negative,neutral,63.1,classified,,still wrong,negative,neutral
+28,My box arrived soaked. Luckily the boots inside are perfect.,mixed,positive,positive,80.6,classified,,still wrong,positive,positive
+29,Smooth checkout followed by a painfully slow delivery.,mixed,negative,positive,34.0,uncertain,Confidence below 60%,still wrong,negative,positive
+31,Their chatbot is awful. The human agent was a delight.,mixed,negative,negative,96.6,classified,,still wrong,negative,negative
+41,The app is reliable on WiFi and hopeless on mobile data.,mixed,neutral,negative,60.3,classified,,still wrong,negative,negative
+42,"They sent the missing screws free of charge, fantastic service.",positive,negative,mixed,53.0,uncertain,Confidence below 60%,still wrong,positive,negative
+43,Even Grandma can find her way around this store.,positive,positive,neutral,41.2,uncertain,Confidence below 60%,regressed,negative,negative
+45,I wish I had never linked my bank account.,negative,positive,neutral,55.6,uncertain,Confidence below 60%,still wrong,negative,neutral
+46,Three taps into browsing and I'm staring at my home screen again.,negative,neutral,neutral,70.8,classified,,still wrong,negative,neutral
+47,"Handy shopping lists, dreadful voice recognition.",mixed,positive,positive,83.8,classified,,still wrong,positive,positive
+53,The map puts my house in the middle of a lake.,negative,negative,neutral,71.9,classified,,regressed,neutral,neutral
+57,My courier wrapped the books in plastic before leaving them in the rain. Much appreciated.,positive,mixed,neutral,90.4,classified,,still wrong,neutral,neutral
+59,I'm still being billed for a membership I ended in May.,negative,negative,neutral,91.8,classified,,regressed,negative,neutral
+73,They honored the sale price even after it ended.,positive,negative,neutral,48.3,uncertain,Confidence below 60%,still wrong,negative,neutral
+76,"So much for contactless delivery, they insisted on a signature.",negative,negative,positive,60.6,classified,,regressed,positive,positive
+78,I like the membership benefits more than I like paying the steep fee.,mixed,positive,neutral,79.2,classified,,still wrong,positive,neutral
+86,This is my go-to store for last minute gifts.,positive,positive,neutral,81.4,classified,,regressed,positive,neutral
+92,Their driver waited for me to come downstairs. What a star!,positive,positive,neutral,47.1,uncertain,Confidence below 60%,regressed,negative,negative
+93,That tiny reorder button is a lifesaver.,positive,positive,negative,82.6,classified,,regressed,negative,negative
+95,The little receipt folder keeps my expenses beautifully organized.,positive,positive,neutral,81.7,classified,,regressed,negative,neutral

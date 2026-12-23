@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Recent analyses</h1><section><p>Your last 50 batches. Review text is discarded after analysis.</p>
+<div class="scroll"><table><tr><th>Submitted</th><th>Positive</th><th>Neutral</th><th>Negative</th><th>Mixed</th></tr>
+{% for r in runs %}<tr><td>{{r.created}}</td>{% for label in ['positive','neutral','negative','mixed'] %}<td>{{r.counts.get(label,0)}}</td>{% endfor %}</tr>{% else %}<tr><td colspan="5">Analyze your first batch to see totals here.</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

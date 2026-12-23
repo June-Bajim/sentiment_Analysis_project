@@ -1,0 +1,29 @@
+﻿review_id,content,expected_sentiment,previous,upgraded,confidence_percent,status,reason_for_review,change,tfidf,minilm
+2,The driver followed my gate instructions perfectly.,positive,positive,neutral,39.0,uncertain,Confidence below 60%,regressed,neutral,neutral
+3,Checkout was a breeze even on mobile data.,positive,negative,neutral,58.5,uncertain,Confidence below 60%,still wrong,negative,positive
+5,"My refund arrived early, which made my day.",positive,positive,neutral,84.9,classified,,regressed,neutral,neutral
+6,I found the exact spare part in two taps.,positive,neutral,neutral,65.6,classified,,still wrong,neutral,positive
+9,The agent fixed my address mistake in minutes.,positive,negative,neutral,58.7,uncertain,Confidence below 60%,still wrong,neutral,negative
+11,This update finally made the app feel fast.,positive,negative,negative,64.3,classified,,still wrong,negative,negative
+18,I can track every parcel without any hassle.,positive,negative,negative,45.6,uncertain,Confidence below 60%,still wrong,negative,negative
+20,Switching between accounts is effortless now.,positive,neutral,negative,47.5,uncertain,Confidence below 60%,still wrong,negative,neutral
+21,The pickup locker worked like a charm.,positive,positive,neutral,83.0,classified,,regressed,positive,neutral
+22,I was thrilled to get a replacement overnight.,positive,positive,neutral,55.6,uncertain,Confidence below 60%,regressed,negative,positive
+24,Ordering from my phone has never been easier.,positive,positive,negative,65.5,classified,,regressed,negative,negative
+26,My cart vanished halfway through checkout.,negative,neutral,neutral,74.2,classified,,still wrong,neutral,negative
+27,The app freezes whenever I open a receipt.,negative,negative,neutral,78.5,classified,,regressed,negative,neutral
+28,A second charge appeared for the same order.,negative,negative,neutral,98.0,classified,,regressed,neutral,neutral
+29,The courier left my parcel in the rain.,negative,negative,neutral,89.6,classified,,regressed,neutral,negative
+33,Support closed my ticket without answering.,negative,negative,neutral,90.0,classified,,regressed,negative,neutral
+38,The tracking link sends me to a blank page.,negative,neutral,neutral,83.1,classified,,still wrong,neutral,neutral
+39,These constant popups are driving me crazy.,negative,negative,positive,51.8,uncertain,Confidence below 60%,regressed,negative,negative
+41,My discount disappeared at the payment step.,negative,negative,neutral,96.1,classified,,regressed,neutral,neutral
+44,I am furious about the hidden service fee.,negative,negative,neutral,79.6,classified,,regressed,neutral,negative
+45,The driver marked my missing order as delivered.,negative,negative,neutral,53.3,uncertain,Confidence below 60%,regressed,neutral,mixed
+54,The latest version moved settings to the bottom.,neutral,negative,negative,57.2,uncertain,Confidence below 60%,still wrong,negative,negative
+69,The experience was unremarkable overall.,neutral,positive,negative,69.4,classified,,still wrong,negative,negative
+78,"Fast shipping, terrible packaging.",mixed,negative,negative,54.5,uncertain,Confidence below 60%,still wrong,positive,negative
+80,Checkout is simple but refunds take forever.,mixed,neutral,positive,61.0,classified,,still wrong,positive,positive
+83,Great discounts come with annoying popups.,mixed,positive,positive,53.2,uncertain,Confidence below 60%,still wrong,positive,negative
+93,Excellent customer service saved a frustrating shopping trip.,mixed,positive,positive,82.8,classified,,still wrong,positive,positive
+100,The courier was rude but the package arrived early.,mixed,mixed,negative,54.0,uncertain,Confidence below 60%,regressed,mixed,negative

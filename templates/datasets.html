@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<small>{{'ADMINISTRATION' if admin else 'LIBRARY'}}</small>
+<h1>{{'Workspace overview' if admin else 'Saved datasets'}}</h1>
+{% if admin %}<section><h2>{{users}} accounts · {{runs}} analyses · {{items|length}} datasets</h2><p>Only owners can open review text. Administrators can remove datasets.</p></section>{% endif %}
+<section><div class="scroll"><table><tr><th>Dataset</th><th>Owner ID</th><th>Reviews</th><th>Saved</th><th>Manage</th></tr>
+{% for item in items %}<tr><td>{% if item.owner == g.user.id %}<a href="/predictions?dataset={{item.id}}">{{item.name}}</a>{% else %}{{item.name}}{% endif %}</td><td>{{item.owner}}</td><td>{{item.size}}</td><td>{{item.created}}</td>
+<td><details><summary>Delete</summary><form method="post" action="/datasets/{{item.id}}/delete"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button>Delete permanently</button></form></details></td></tr>
+{% else %}<tr><td colspan="5">Save a batch after analysis to see it here.</td></tr>{% endfor %}</table></div></section>
+{% if admin %}<section><h2>Recent messages</h2>{% for m in messages %}<h3>{{m.email}} · {{m.created}}</h3><p>{{m.body}}</p>{% else %}No messages yet.{% endfor %}</section>{% endif %}
+{% endblock %}

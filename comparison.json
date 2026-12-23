@@ -1,0 +1,166 @@
+{
+  "senti_100": {
+    "previous": {
+      "correct": 50,
+      "macro_f1": 0.4897343371948725,
+      "labels": [
+        "positive",
+        "neutral",
+        "negative",
+        "mixed"
+      ],
+      "matrix": [
+        [
+          15,
+          4,
+          5,
+          1
+        ],
+        [
+          10,
+          5,
+          10,
+          0
+        ],
+        [
+          1,
+          4,
+          20,
+          0
+        ],
+        [
+          4,
+          9,
+          2,
+          10
+        ]
+      ]
+    },
+    "upgraded": {
+      "correct": 72,
+      "macro_f1": 0.7209504198966408,
+      "labels": [
+        "positive",
+        "neutral",
+        "negative",
+        "mixed"
+      ],
+      "matrix": [
+        [
+          14,
+          7,
+          4,
+          0
+        ],
+        [
+          0,
+          23,
+          2,
+          0
+        ],
+        [
+          1,
+          9,
+          15,
+          0
+        ],
+        [
+          3,
+          0,
+          2,
+          20
+        ]
+      ]
+    },
+    "changes": {
+      "fixed": 36,
+      "regressed": 14,
+      "uncertain": 21,
+      "uncertain errors": 12,
+      "still wrong": 14,
+      "kept correct": 36
+    }
+  },
+  "unseen_100": {
+    "previous": {
+      "correct": 41,
+      "macro_f1": 0.3698860625331214,
+      "labels": [
+        "positive",
+        "neutral",
+        "negative",
+        "mixed"
+      ],
+      "matrix": [
+        [
+          14,
+          3,
+          5,
+          3
+        ],
+        [
+          10,
+          1,
+          14,
+          0
+        ],
+        [
+          3,
+          3,
+          19,
+          0
+        ],
+        [
+          8,
+          5,
+          5,
+          7
+        ]
+      ]
+    },
+    "upgraded": {
+      "correct": 66,
+      "macro_f1": 0.6516158260344307,
+      "labels": [
+        "positive",
+        "neutral",
+        "negative",
+        "mixed"
+      ],
+      "matrix": [
+        [
+          12,
+          9,
+          2,
+          2
+        ],
+        [
+          0,
+          25,
+          0,
+          0
+        ],
+        [
+          1,
+          9,
+          14,
+          1
+        ],
+        [
+          5,
+          2,
+          3,
+          15
+        ]
+      ]
+    },
+    "changes": {
+      "kept correct": 27,
+      "regressed": 14,
+      "fixed": 39,
+      "uncertain": 26,
+      "uncertain errors": 11,
+      "still wrong": 20
+    }
+  }
+}

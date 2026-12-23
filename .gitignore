@@ -1,0 +1,14 @@
+.venv/
+*.log
+__pycache__/
+.pytest_cache/
+.env
+instance/
+*.joblib
+*.tmp
+*.pkl
+.coverage
+.ruff_cache/
+legacy/
+pretrained/
+adapter.npz

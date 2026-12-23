@@ -1,0 +1,101 @@
+﻿review_id,content,expected_sentiment,predicted_sentiment,confidence_percent,decision,correct
+1,Reordering groceries takes seconds now. I love it!,positive,mixed,,Opposing clause predictions,False
+2,The driver followed my gate instructions perfectly.,positive,positive,49.6,Model prediction,True
+3,Checkout was a breeze even on mobile data.,positive,negative,61.3,Model prediction,False
+4,The new font is so much easier to read.,positive,positive,49.7,Model prediction,True
+5,"My refund arrived early, which made my day.",positive,positive,45.9,Model prediction,True
+6,I found the exact spare part in two taps.,positive,neutral,42.3,Model prediction,False
+7,The barcode scanner is surprisingly accurate.,positive,positive,57.6,Model prediction,True
+8,Excellent packaging kept every glass intact.,positive,positive,77.4,Model prediction,True
+9,The agent fixed my address mistake in minutes.,positive,negative,43.6,Model prediction,False
+10,Wish lists make birthday shopping a delight.,positive,positive,83.6,Model prediction,True
+11,This update finally made the app feel fast.,positive,negative,44.3,Model prediction,False
+12,Dark mode looks beautiful on my tablet.,positive,neutral,66.4,Model prediction,False
+13,Price alerts saved me thirty dollars this week.,positive,negative,41.2,Model prediction,False
+14,I really appreciate the clear sizing guide.,positive,positive,89.1,Model prediction,True
+15,The return process was wonderfully simple.,positive,positive,63.6,Model prediction,True
+16,Voice search understands my accent perfectly.,positive,positive,39.6,Model prediction,True
+17,Five stars for the reliable delivery estimates.,positive,positive,78.2,Model prediction,True
+18,I can track every parcel without any hassle.,positive,negative,50.2,Model prediction,False
+19,The gift wrap looked even better than the photos.,positive,positive,49.9,Model prediction,True
+20,Switching between accounts is effortless now.,positive,neutral,45.0,Model prediction,False
+21,The pickup locker worked like a charm.,positive,positive,37.4,Model prediction,True
+22,I was thrilled to get a replacement overnight.,positive,positive,39.7,Model prediction,True
+23,The latest filters are genuinely useful.,positive,neutral,67.3,Model prediction,False
+24,Ordering from my phone has never been easier.,positive,positive,60.4,Model prediction,True
+25,The live map is my favorite new feature.,positive,positive,68.2,Model prediction,True
+26,My cart vanished halfway through checkout.,negative,neutral,60.5,Model prediction,False
+27,The app freezes whenever I open a receipt.,negative,negative,54.1,Model prediction,True
+28,A second charge appeared for the same order.,negative,negative,57.9,Model prediction,True
+29,The courier left my parcel in the rain.,negative,negative,55.1,Model prediction,True
+30,I hate having to sign in every morning.,negative,negative,70.9,Model prediction,True
+31,My refund is still missing after six weeks.,negative,neutral,48.9,Model prediction,False
+32,The latest update ruined the search function.,negative,negative,90.3,Model prediction,True
+33,Support closed my ticket without answering.,negative,negative,67.1,Model prediction,True
+34,The screen flashes white every few seconds.,negative,neutral,48.3,Model prediction,False
+35,What a waste of time trying to cancel.,negative,negative,90.3,Model prediction,True
+36,The size chart was completely misleading.,negative,negative,44.8,Model prediction,True
+37,I got a cracked mug in a crushed box.,negative,positive,48.5,Model prediction,False
+38,The tracking link sends me to a blank page.,negative,neutral,51.5,Model prediction,False
+39,These constant popups are driving me crazy.,negative,negative,59.5,Model prediction,True
+40,The app keeps changing my delivery address.,negative,negative,81.4,Model prediction,True
+41,My discount disappeared at the payment step.,negative,negative,44.5,Model prediction,True
+42,The new menu is a nightmare to navigate.,negative,negative,65.1,Model prediction,True
+43,None of the verification codes work.,negative,negative,72.1,Model prediction,True
+44,I am furious about the hidden service fee.,negative,negative,57.5,Model prediction,True
+45,The driver marked my missing order as delivered.,negative,negative,40.5,Model prediction,True
+46,The chat bot keeps repeating the same useless reply.,negative,negative,67.9,Model prediction,True
+47,One star for losing my entire wish list.,negative,negative,52.7,Model prediction,True
+48,My phone overheats after a minute of browsing.,negative,negative,52.2,Model prediction,True
+49,The return label refuses to download.,negative,negative,65.2,Model prediction,True
+50,This subscription is impossible to cancel.,negative,negative,79.7,Model prediction,True
+51,My order arrived on the scheduled date.,neutral,positive,44.2,Model prediction,False
+52,The app has a tab for previous purchases.,neutral,negative,45.9,Model prediction,False
+53,I use this mainly for household supplies.,neutral,positive,40.5,Model prediction,False
+54,The latest version moved settings to the bottom.,neutral,negative,48.3,Model prediction,False
+55,The invoice lists tax on a separate line.,neutral,neutral,39.6,Model prediction,True
+56,There are two pickup points in my town.,neutral,positive,51.1,Model prediction,False
+57,I received a confirmation email after checkout.,neutral,negative,55.9,Model prediction,False
+58,The parcel contained three items in one box.,neutral,negative,43.4,Model prediction,False
+59,My account shows the same balance as yesterday.,neutral,negative,73.5,Model prediction,False
+60,The default sorting option is relevance.,neutral,negative,48.7,Model prediction,False
+61,I placed this order through the Android app.,neutral,negative,52.4,Model prediction,False
+62,The listing includes measurements in centimeters.,neutral,neutral,39.0,Model prediction,True
+63,This is a fairly ordinary shopping app.,neutral,positive,61.3,Model prediction,False
+64,I would rate the experience three out of five.,neutral,positive,41.4,Model prediction,False
+65,It does about what I expected it to do.,neutral,negative,38.2,Model prediction,False
+66,I have no strong opinion on the redesign.,neutral,positive,36.3,Model prediction,False
+67,The service is about average for my area.,neutral,positive,48.6,Model prediction,False
+68,I feel indifferent about the new home screen.,neutral,neutral,53.6,Model prediction,True
+69,The experience was unremarkable overall.,neutral,positive,68.9,Model prediction,False
+70,I see little difference between the two versions.,neutral,neutral,43.2,Model prediction,True
+71,So far it seems like a standard marketplace.,neutral,positive,67.8,Model prediction,False
+72,The return window on my order is thirty days.,neutral,negative,34.6,Model prediction,False
+73,My package came through the local post office.,neutral,neutral,50.1,Model prediction,True
+74,I have only used the scanner once so far.,neutral,positive,76.1,Model prediction,False
+75,The checkout page offers card or cash payment.,neutral,negative,54.8,Model prediction,False
+76,I love the layout but the app keeps crashing.,mixed,mixed,,Opposing clause predictions,True
+77,The shoes fit perfectly but the box was torn.,mixed,positive,53.4,Model prediction,False
+78,"Fast shipping, terrible packaging.",mixed,negative,48.1,Model prediction,False
+79,The prices are excellent although support is useless.,mixed,mixed,,Opposing clause predictions,True
+80,Checkout is simple but refunds take forever.,mixed,neutral,53.6,Model prediction,False
+81,I like the new icons yet the text is too small.,mixed,mixed,,Opposing clause predictions,True
+82,The agent was polite but my issue remains unresolved.,mixed,neutral,37.9,Model prediction,False
+83,Great discounts come with annoying popups.,mixed,positive,67.0,Model prediction,False
+84,My order was late but the quality was fantastic.,mixed,mixed,,Opposing clause predictions,True
+85,The tracking map is accurate but drains my battery.,mixed,mixed,,Opposing clause predictions,True
+86,I hate the ads. The product selection is amazing.,mixed,mixed,,Opposing clause predictions,True
+87,The website works beautifully while the app freezes.,mixed,negative,47.2,Model prediction,False
+88,The camera scanner is brilliant but search is awful.,mixed,mixed,,Opposing clause predictions,True
+89,The delivery was quick but I received the wrong color.,mixed,mixed,,Opposing clause predictions,True
+90,I love the deals and hate the constant emails.,mixed,mixed,,Opposing clause predictions,True
+91,"Returns are easy, getting paid back is a nightmare.",mixed,positive,75.0,Model prediction,False
+92,The app looks gorgeous but runs painfully slowly.,mixed,neutral,39.4,Model prediction,False
+93,Excellent customer service saved a frustrating shopping trip.,mixed,positive,81.0,Model prediction,False
+94,I enjoyed browsing but payment failed three times.,mixed,neutral,69.7,Model prediction,False
+95,The packaging was sturdy but the item was defective.,mixed,neutral,42.1,Model prediction,False
+96,Notifications are useful during shipping but annoying afterward.,mixed,neutral,72.7,Model prediction,False
+97,The price was fair but the delivery fee was outrageous.,mixed,neutral,47.1,Model prediction,False
+98,The dark theme is great. The login screen is broken.,mixed,neutral,49.0,Model prediction,False
+99,The new filters are helpful despite the cluttered layout.,mixed,neutral,53.3,Model prediction,False
+100,The courier was rude but the package arrived early.,mixed,mixed,,Opposing clause predictions,True

@@ -1,0 +1,66 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f7;color:#162e39;font:16px/1.5 system-ui,sans-serif}
+header{background:#102e38}
+nav,main{max-width:1100px;margin:auto;padding:0 5%}
+nav,.row,.cards{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav{padding-block:18px}
+nav a,.plain{color:#d7e5ea;text-decoration:none;font-size:15px}
+nav a:hover,[aria-current],nav .logo{color:#7ff0ce}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px;margin-right:auto}
+main{padding-block:48px}
+small{color:#086d65;font-weight:700;letter-spacing:2px}
+h1,h2{letter-spacing:-.04em;margin:4px 0 20px}
+h1{font-size:clamp(32px,5vw,46px)}
+section{background:white;padding:clamp(18px,3vw,32px);border:1px solid #dce5e9;border-radius:16px;margin-bottom:20px;box-shadow:0 6px 22px #12334005}
+.auth{max-width:470px;margin:4vh auto}
+label,button,th{font-weight:600}
+.auth input,.auth textarea,textarea{display:block;width:100%;margin:8px 0 20px}
+input,textarea,select,button{max-width:100%;font:inherit;border-radius:9px;border:1px solid #adbec7;background:#fafcfc;padding:12px;color:inherit}
+input[type=file]{border:0;font-size:14px}
+textarea{resize:vertical}
+button{background:#086d65;color:white;border:none;cursor:pointer;font-weight:600;padding:12px 20px}
+button:hover{background:#09524d}
+button:disabled{opacity:.6}
+.plain{background:transparent;padding:0}
+a,[role=status]{color:#05685e}
+p{font-size:14px;color:#526672}
+.row{justify-content:space-between}
+.cards section{flex:1}
+strong{display:block;font-size:25px}
+progress{width:100%;accent-color:currentColor}
+.positive{color:#057457}.negative{color:#b23647}.neutral{color:#845804}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:15px}
+td,th{text-align:left;border-bottom:1px solid #e1eaec;padding:14px 10px;vertical-align:top}
+td:first-child{min-width:180px;overflow-wrap:anywhere}
+th{background:#eff5f6}
+@media(max-width:650px){nav{gap:12px}.logo{width:100%}.cards{display:block}main{padding-block:24px}.row>*{width:100%}}
+
+body{background:#f5f7fb;color:#172744}nav,main{max-width:1350px}header{background:#12233e}nav{padding-block:15px}main{padding-block:34px}
+h1{font-size:clamp(31px,4vw,42px);letter-spacing:-.055em}h2{font-size:21px}h3{font-size:16px}
+section{padding:24px;border-color:#dfe6ef;box-shadow:0 4px 14px #17274406}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}.grid section{min-width:0}
+#batch textarea{background:white;line-height:1.65}button,.chip{border-radius:10px}button{background:#08695f}
+.plain{font-size:14px}nav a[aria-current]{border-bottom:2px solid;padding:5px 0}
+input[type=file]{width:200px}#batch .row{gap:10px}
+#overview{background:#172d4b;color:white;border:none}#overview p{color:#c4d2e8}
+#overview small{color:#7ff0ce}#overview button{background:transparent;color:white;padding:6px 0;display:block;text-align:left;width:100%}
+#overview button:hover{text-decoration:underline}#overview b{float:right;font-weight:500}
+progress{appearance:none;border:0;height:8px;border-radius:8px;overflow:hidden;background:#314864}
+progress::-webkit-progress-bar{background:#314864}progress::-webkit-progress-value{background:currentColor}
+#overview progress.positive{color:#64dec0}#overview progress.negative{color:#ff927f}#overview progress.neutral{color:#98baff}#overview progress.mixed{color:#c6a7ff}
+.mixed{color:#6942b0}.neutral{color:#385d9d}.chip{font-weight:600;background:#f1f5fa;display:inline-block;padding:4px 9px}
+#total{font-size:32px;margin:4px 0 8px}#output .row{margin-bottom:15px;gap:10px}
+td:first-child{max-width:440px}td{overflow-wrap:anywhere}summary{cursor:pointer;color:#115f62;font-size:14px;margin-top:8px}
+.miss{background:#fff3ef}#evaluation td:first-child{min-width:80px}
+#evaluation td,#evaluation th{padding:9px}#evaluation .hit{background:#d9f7ef}
+#status{font-weight:600}input[type=search]{flex:1;min-width:150px}
+.auth{border-top:5px solid #138479}
+@media(max-width:860px){.grid{display:block}nav{gap:12px}main{padding-inline:4%}section{padding:18px}}
+.tag{background:#e9f5f3;color:#116158;padding:8px 12px;font-size:14px;margin:3px}.tag:hover{background:#ccece5} details div{font-size:14px} details b{font-size:13px}
+
+.quick{border-left:5px solid #117668}.quick textarea{flex:1;min-width:220px;margin:12px 0}
+#singleResult{font-size:14px;color:#526672;overflow-wrap:anywhere}
+#singleResult .chip{margin:4px 8px 0 0;font-size:16px;text-transform:capitalize}
+.uncertain{color:#7f4703;background:#fff1cd;font-size:13px}
+@media(max-width:650px){.quick .row{gap:4px}#singleResult{padding-top:12px}}

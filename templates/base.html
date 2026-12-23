@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/icon.svg"><title>Senti · Review analytics</title><link rel="stylesheet" href="/static/app.css"></head>
+<body>
+<header><nav><a class="logo" href="/">◒ Senti</a>
+{% for url,label in ([('predictions','Analyze'),('datasets','Datasets'),('history','History'),('about','Model')] if g.user else [('login','Sign in'),('signup','Register')]) + [('contact','Contact')] %}
+<a href="/{{url}}" {% if request.path == '/' + url %}aria-current="page"{% endif %}>{{label}}</a>
+{% endfor %}
+{% if g.user %}{% if g.admin %}<a href="/admin">Admin</a>{% endif %}<form action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="plain">Sign out</button></form>{% endif %}
+</nav></header>
+<main>{% for text in get_flashed_messages() %}<p role="status">{{text}}</p>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

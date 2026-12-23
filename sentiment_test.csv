@@ -1,0 +1,19 @@
+content,expected_sentiment
+"Great app, very easy to use!",positive
+"Excellent service and fast delivery.",positive
+"I love the new interface.",positive
+"Customer support was very helpful.",positive
+"Five stars, everything works perfectly.",positive
+"It is okay.",neutral
+"Average app, nothing special.",neutral
+"It's fine but could be better.",neutral
+"Three stars. It works most of the time.",neutral
+"Neither good nor bad.",neutral
+"Terrible app.",negative
+"The app crashes every time I open it.",negative
+"My payment failed and I never received a refund.",negative
+"Delivery was late, and my package was damaged.",negative
+"I hate this update. I can't log in.",negative
+"Search is great but delivery is terrible.",mixed
+"The app is slow but customer service is excellent.",mixed
+"I love the interface but the payment failed twice.",mixed

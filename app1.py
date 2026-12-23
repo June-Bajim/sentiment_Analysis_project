@@ -1,297 +1,168 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
-from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import generate_password_hash, check_password_hash
-import pickle
-import requests
-from bs4 import BeautifulSoup
-import re
-import nltk
-from nltk.sentiment.vader import SentimentIntensityAnalyzer
-from sklearn.feature_extraction.text import TfidfVectorizer
-from flask import jsonify
-import logging
 import os
-import pandas as pd
-import numpy as np
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report
-from nltk.tokenize import word_tokenize
-from nltk.corpus import stopwords
-from nltk.stem import WordNetLemmatizer
-import string
+import secrets
+from collections import Counter
+from functools import wraps
 
-app = Flask(__name__)
-app.secret_key = 'your_secret_key'  # Replace with a strong secret key
+from email_validator import validate_email
+from flask import Flask, request, session, render_template, redirect, flash, jsonify, g
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from flask_wtf.csrf import CSRFProtect
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from werkzeug.security import generate_password_hash, check_password_hash
 
-# Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-
-# Download NLTK VADER lexicon
-nltk.download('vader_lexicon')
-
-# Load or Train Model
-model = None
-vectorizer = None
-
-def load_or_train_model():
-    global model, vectorizer
-
-    # Check if model and vectorizer already exist
-    if os.path.exists('logistic_regression_model.pkl') and os.path.exists('tfidf_vectorizer.pkl'):
-        with open('logistic_regression_model.pkl', 'rb') as model_file:
-            model = pickle.load(model_file)
-        with open('tfidf_vectorizer.pkl', 'rb') as vectorizer_file:
-            vectorizer = pickle.load(vectorizer_file)
-        print("Model and vectorizer loaded successfully.")
-    else:
-        # Load dataset (replace 'your_data.csv' with your actual dataset)
-        data = pd.read_csv('amazon_reviews.csv')
-
-        # Drop specific columns (assuming we want to drop 'reviewerID' and 'asin' columns)
-        columns_to_drop = ['reviewId', 'userName','thumbsUpCount','reviewCreatedVersion','at','appVersion',]
-        data = data.drop(columns=columns_to_drop)
-
-# Display the dataset after dropping columns
-        print("\nData after dropping columns:")
-        print(data.head())
-        conditions = [
-             (data['score'] >= 4),  # Example condition for positive sentiment
-             (data['score'] <= 2)   # Example condition for negative sentiment
-        ]
-
-# Make sure your values are all integers or all strings
-        values = [1, 0]  # Example: 1 for positive, 0 for negative
-
-# Ensure the default value is of the same type
-        default_value = -1  # Example: -1 for neutral or undefined sentiment
-
-# Create the sentiment score column
-        data['sentiment_score'] = np.select(conditions, values, default=default_value)
-
-# Display the updated dataset
-        print("\nData with sentiment scores:")
-        print(data)
-
-# Check for NaN values
-        print(data['content'].isnull().sum())
-
-# Option 1: Drop rows with NaN values
-        data = data.dropna(subset=['content'])
-
-        # Data Preprocessing
-        X = data['content']
-        y = data['sentiment_score']
-
-        # Split the dataset into training and testing sets
-        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-        
-        # Download NLTK resources if not already done
-        nltk.download('punkt')
-        nltk.download('stopwords')
-        nltk.download('wordnet')
-
-        def text_preprocessing(text):
-            # Function to remove emojis
-            def remove_emoji(text):
-                emoji_pattern = re.compile(
-                    "["
-                    u"\U0001F600-\U0001F64F"  # emoticons
-                    u"\U0001F300-\U0001F5FF"  # symbols & pictographs
-                    u"\U0001F680-\U0001F6FF"  # transport & map symbols
-                    u"\U0001F700-\U0001F77F"  # alchemical symbols
-                    u"\U0001F780-\U0001F7FF"  # Geometric Shapes Extended
-                    u"\U0001F800-\U0001F8FF"  # Supplemental Arrows-C
-                    u"\U0001F900-\U0001F9FF"  # Supplemental Symbols and Pictographs
-                    u"\U0001FA00-\U0001FA6F"  # Chess Symbols
-                    u"\U0001FA70-\U0001FAFF"  # Symbols and Pictographs Extended-A
-                    u"\U00002702-\U000027B0"  # Dingbats
-                    u"\U000024C2-\U0001F251"
-                    "]+", flags=re.UNICODE)
-                return emoji_pattern.sub(r'', text)
-
-            # Convert text to lowercase
-        text = text.lower()
-
-            # Remove email addresses
-        text = re.sub(r'\S+@\S+', ' ', text)
-
-            # Remove digits
-        text = re.sub(r'\d+', ' ', text)
-
-            # Remove punctuation
-        text = text.translate(str.maketrans('', '', string.punctuation))
-
-            # Remove extra whitespaces
-        text = text.strip()
-
-            # Remove emojis
-        text = remove_emoji(text)
-
-            # Tokenize text
-        tokens = word_tokenize(text)
-
-            # Remove stopwords
-        stop_words = set(stopwords.words('english'))
-        tokens = [word for word in tokens if word not in stop_words]
-
-            # Lemmatize tokens
-        lemmatizer = WordNetLemmatizer()
-        tokens = [lemmatizer.lemmatize(token) for token in tokens]
-        
-        X_train_preprocessed = [' '.join(text_preprocessing(text)) for text in X_train]
-        X_test_preprocessed = [' '.join(text_preprocessing(text)) for text in X_test]
-
-        # Feature Extraction
-        vectorizer = TfidfVectorizer()
-        X_train_vectorized = vectorizer.fit_transform(X_train_preprocessed)
-        X_test_vectorized = vectorizer.transform(X_test_preprocessed)
-
-        # Train the Logistic Regression model
-        model = LogisticRegression()
-        model.fit(X_train_vectorized, y_train)
-        
-        y_pred = model.predict(X_test_vectorized)
-        # Evaluate the model
-        #X_test_vect = vectorizer.transform(X_test)
-        #y_pred = model.predict(X_test_vect)
-        print("Accuracy:", accuracy_score(y_test, y_pred))
-        print(classification_report(y_test, y_pred))
-
-        # Save the model and vectorizer
-        with open('logistic_regression_model.pkl', 'wb') as model_file:
-            pickle.dump(model, model_file)
-        with open('tfidf_vectorizer.pkl', 'wb') as vectorizer_file:
-            pickle.dump(vectorizer, vectorizer_file)
-
-        print("Model and vectorizer saved successfully.")
-
-# Load or train the model when the app starts
-load_or_train_model()
-
-# MySQL configurations
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+mysqlconnector://root:@localhost:3306/flask_db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-db = SQLAlchemy(app)
-
-class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    gender = db.Column(db.String(10), nullable=False)
-    email = db.Column(db.String(100), unique=True, nullable=False)
-    password = db.Column(db.String(200), nullable=False)
-
-@app.route('/')
-@app.route('/index')
-def index():
-    return render_template('index.html')
-
-@app.route('/contact')
-def contact():
-    return render_template('contact.html')
-
-@app.route('/signup', methods=['GET', 'POST'])
-def signup():
-    if request.method == 'GET':
-        return render_template('signup.html')
-    elif request.method == 'POST':
-        name = request.form.get('name')
-        gender = request.form.get('gender')
-        email = request.form.get('email')
-        password = request.form.get('password')
-
-        if not name or not email or not password:
-            flash('All fields are required!', 'error')
-            return redirect(url_for('signup'))
-
-        hashed_password = generate_password_hash(password)
-
-        new_user = User(name=name, gender=gender, email=email, password=hashed_password)
-
-        try:
-            db.session.add(new_user)
-            db.session.commit()
-            flash('Sign up successful! You can now log in.', 'success')
-            return redirect(url_for('login'))
-        except Exception as e:
-            db.session.rollback()
-            flash('Email already exists. Please choose another.', 'error')
-            return redirect(url_for('signup'))
-
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if request.method == 'GET':
-        return render_template('login.html')
-    elif request.method == 'POST':
-        email = request.form.get('email')
-        password = request.form.get('password')
-
-        if not email or not password:
-            flash('Email and password are required!', 'error')
-            return redirect(url_for('login'))
-
-        user = User.query.filter_by(email=email).first()
-
-        if user and check_password_hash(user.password, password):
-            session['user_id'] = user.id  # Set session
-            flash('Login successful!', 'success')
-            return redirect(url_for('about'))
-        else:
-            flash('Invalid email or password.', 'error')
-            return redirect(url_for('login'))
-
-@app.route('/about')
-def about():
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
-    return render_template('about.html')
-
-@app.route('/login')
-def login_form():
-    return render_template('login.html')
+from insights import recommend
+from models import db, User, Run, Message
+from analysis_service import analyze, parse_reviews, load_model, evaluate
 
 
-@app.route('/predictions', methods=['GET', 'POST'])
-def predict():
-    if request.method == 'POST':
-        data = request.get_json()
-        review_text = data.get('reviewText', '').strip()
-
-        if not review_text:
-            return jsonify({'error': 'No review text provided'})
-
-        # Process the review text
-        transformed_review = vectorizer.transform([review_text])
-        prediction_prob = model.predict_proba(transformed_review)[0]
-        prediction='negative' if prediction_prob[1]>0.5 else 'positive'
-        recommendation = 'Recommended; buy the product!!' if prediction == 'positive' else 'Not Recommended'
-
-         # Log the review and prediction
-        logging.info(f"Review: {review_text}, Prediction Probabilities: {prediction_prob}, Final Prediction: {prediction}")
-
-        response = {
-            'review': review_text,
-            'sentiment': prediction,
-            'recommendation': recommendation
-        }
-
-        # Store response in session
-        session['response'] = response
-        return jsonify(response)
-
-    # For GET requests, retrieve response from session
-    response = session.get('response', None)
-    return render_template('predictions.html', response=response)
-
-
-@app.route('/logout')
-
-def logout():
-    session.pop('user_id', None)
-    return redirect(url_for('index'))
-
-if __name__ == '__main__':
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
+        SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL") or "sqlite:///senti.db",
+        SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("HTTPS_ONLY") == "1",
+        MAX_CONTENT_LENGTH=12_000_000,
+        RATELIMIT_STORAGE_URI=os.getenv("LIMITER_URL", "memory://"),
+    )
+    app.config.update(config or {})
+    db.init_app(app)
+    CSRFProtect(app)
+    app.extensions["senti_limiter"] = limiter = Limiter(get_remote_address, app=app)
     with app.app_context():
-        db.create_all()  # Create database tables
-    app.run(debug=True)
+        db.create_all()
+
+    @app.before_request
+    def current_user():
+        g.user = db.session.get(User, session["user_id"]) if "user_id" in session else None
+
+    @app.after_request
+    def headers(response):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    @app.errorhandler(SQLAlchemyError)
+    def database_error(error):
+        db.session.rollback()
+        app.logger.error("Database failure %s", type(error).__name__)
+        return "Database unavailable. Please retry later.", 503
+
+    def private(view):
+        @wraps(view)
+        def checked(*args, **kwargs):
+            if not g.user:
+                if request.method == "POST":
+                    return jsonify(error="Sign in again."), 401
+                return redirect("/login")
+            return view(*args, **kwargs)
+        return checked
+
+    @app.get("/")
+    @app.get("/index")
+    def index():
+        return redirect("/predictions" if g.user else "/login")
+
+    @app.route("/login", methods=["GET", "POST"])
+    @app.route("/signup", methods=["GET", "POST"])
+    @app.route("/contact", methods=["GET", "POST"])
+    @limiter.limit("10 per minute", methods=["POST"])
+    def form():
+        page = request.path[1:]
+        if request.method == "GET":
+            return render_template(page + ".html")
+        data = request.form
+        password = data.get("password", "")
+        name = data.get("name", "").strip()
+        try:
+            email = validate_email(data.get("email", ""), check_deliverability=False).normalized.lower()
+            if len(email) > 100:
+                raise ValueError()
+        except ValueError:
+            flash("Enter a valid email address up to 100 characters.")
+            return redirect(request.path)
+        if page == "contact":
+            body = data.get("message", "").strip()
+            if 1 <= len(body) <= 3000:
+                db.session.add(Message(email=email, body=body))
+                db.session.commit()
+                flash("Message saved for the site team.")
+            else:
+                flash("Enter a message up to 3,000 characters.")
+        elif page == "signup":
+            if not 1 <= len(name) <= 100 or not 12 <= len(password) <= 128:
+                flash("Enter your name and a 12–128 character password.")
+            else:
+                db.session.add(User(email=email, name=name, password=generate_password_hash(password)))
+                try:
+                    db.session.commit()
+                except IntegrityError:
+                    db.session.rollback()
+                    flash("Account could not be created. Check your email or sign in.")
+                else:
+                    flash("Account created. Sign in to continue.")
+                    return redirect("/login")
+        else:
+            user = User.query.filter(db.func.lower(User.email) == email).first()
+            if user and 0 < len(password) <= 128 and check_password_hash(user.password, password):
+                session.clear()
+                session["user_id"] = user.id
+                return redirect("/predictions")
+            flash("Invalid email or password.")
+        return redirect(request.path)
+
+    @app.post("/logout")
+    def logout():
+        session.clear()
+        return redirect("/login")
+
+    @app.route("/predictions", methods=["GET", "POST"])
+    @private
+    @limiter.limit("20 per minute", methods=["POST"])
+    def predict():
+        if request.method == "GET":
+            return render_template("predictions.html")
+        try:
+            rows, labels = parse_reviews(request)
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        try:
+            results = analyze(rows)
+        except FileNotFoundError:
+            return jsonify(error="Model unavailable. See the README training instructions."), 503
+        for r, label in zip(results, labels):
+            r["expected"] = label
+        counts = Counter(r["sentiment"] for r in results)
+        db.session.add(Run(owner=g.user.id, counts=dict(counts)))
+        db.session.commit()
+        return jsonify(results=results, counts=counts, recommendations=recommend(results), evaluation=evaluate(results))
+
+    @app.get("/history")
+    @private
+    def history():
+        runs = Run.query.filter_by(owner=g.user.id).order_by(Run.id.desc()).limit(50).all()
+        return render_template("history.html", runs=runs)
+
+    @app.get("/about")
+    @private
+    def about():
+        try:
+            metrics = load_model()[1]
+        except FileNotFoundError:
+            metrics = None
+        from analysis_service import calibrated_model
+        try:
+            scores = calibrated_model()["metrics"]
+        except FileNotFoundError:
+            scores = None
+        return render_template("about.html", m=metrics, encoder=scores)
+
+    from workspace import setup_workspace
+    setup_workspace(app, private, limiter)
+    return app
+
+
+if __name__ == "__main__":
+    create_app().run()
