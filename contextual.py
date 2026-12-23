@@ -1,11 +1,7 @@
 """Clause-level polarity, negation and contrast for the four-way model."""
 import re
 
-import joblib
 import numpy as np
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import cross_val_predict
-from sklearn.metrics import f1_score
 from threadpoolctl import threadpool_limits
 
 from benchmarks import ROOT
@@ -81,6 +77,10 @@ def features(bundle,rows):
 
 
 def build():
+    import joblib
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import cross_val_predict
+    from sklearn.metrics import f1_score
     from four_data import partitions, linear
     data = partitions(True)
     model = linear(data)

@@ -14,8 +14,16 @@ SEMEVAL = "https://huggingface.co/datasets/alexcadillon/SemEval2014Task4/resolve
 def obtain(name, url):
     dest = DIR / name
     if not dest.exists():
-        with urlopen(url, timeout=120) as source:
-            data = source.read()
+        from time import sleep
+        for attempt in range(4):
+            try:
+                with urlopen(url, timeout=240) as source:
+                    data = source.read()
+                break
+            except OSError:
+                if attempt == 3:
+                    raise
+                sleep(2**attempt)
         if name.endswith(".xml") and b"<sentences" not in data:
             raise ValueError(name)
         dest.write_bytes(data)
@@ -27,7 +35,7 @@ def obtain(name, url):
 
 if __name__ == "__main__":
     DIR.mkdir(exist_ok=True)
-    for domain in ["Laptop","Restaurants"]:
+    for domain in ([] if "--runtime" in sys.argv else ["Laptop","Restaurants"]):
         name = domain + "_Train_v2.xml"
         obtain(name,SEMEVAL+quote("SemEval'14-ABSA-TrainData_v2 & AnnotationGuidelines/"+name))
     if "--data-only" not in sys.argv:

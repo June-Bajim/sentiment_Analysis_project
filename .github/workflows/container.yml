@@ -1,0 +1,34 @@
+name: Railway container
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: senti
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d senti"
+          --health-interval 5s --health-timeout 4s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production image
+        run: docker build --progress=plain -t senti:ci .
+      - name: Test production server against disposable PostgreSQL
+        run: |
+          docker run -d --name senti --network host --memory=512m --memory-swap=512m --cpus=1 \
+            -e PORT=8915 -e SECRET_KEY="$(openssl rand -hex 32)" \
+            -e DATABASE_URL=postgresql://postgres:ci-only@127.0.0.1:5432/senti senti:ci
+          curl -fsS --retry 24 --retry-delay 3 --retry-connrefused http://127.0.0.1:8915/health
+          python3 tests/production_smoke.py http://127.0.0.1:8915
+          docker stats --no-stream senti
+      - name: Container diagnostics
+        if: always()
+        run: docker logs senti || true

@@ -1,5 +1,8 @@
 import os
 import secrets
+import json
+from pathlib import Path
+from time import monotonic
 from collections import Counter
 from functools import wraps
 
@@ -13,32 +16,60 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from insights import recommend
 from models import db, User, Run, Message
-from analysis_service import analyze, parse_reviews, load_model, evaluate
+from analysis_service import analyze, parse_reviews, evaluate
+
+
+def database_uri(value):
+    for scheme in ("postgres://", "postgresql://"):
+        if value.startswith(scheme):
+            return "postgresql+psycopg://" + value[len(scheme):]
+    return value
 
 
 def create_app(config=None):
     app = Flask(__name__)
+    hosted = bool(os.getenv("RAILWAY_ENVIRONMENT_ID"))
+    url = database_uri(os.getenv("DATABASE_URL") or "sqlite:///senti.db")
+    if hosted and (not url.startswith("postgresql+psycopg://") or len(os.getenv("SECRET_KEY","")) < 32):
+        raise RuntimeError("Set a PostgreSQL DATABASE_URL and a strong SECRET_KEY on Railway")
+    if url.startswith("postgresql+psycopg://"):
+        from sqlalchemy.pool import NullPool
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = dict(
+            poolclass=NullPool, connect_args={"connect_timeout":10},hide_parameters=True)
+
     app.config.update(
         SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
-        SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL") or "sqlite:///senti.db",
+        SQLALCHEMY_DATABASE_URI=url,
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=os.getenv("HTTPS_ONLY") == "1",
+        SESSION_COOKIE_SECURE=hosted or os.getenv("HTTPS_ONLY") == "1",
         MAX_CONTENT_LENGTH=12_000_000,
         RATELIMIT_STORAGE_URI=os.getenv("LIMITER_URL", "memory://"),
     )
     app.config.update(config or {})
     db.init_app(app)
     CSRFProtect(app)
-    app.extensions["senti_limiter"] = limiter = Limiter(get_remote_address, app=app)
+    def client_address():
+        return (request.headers.get("X-Real-IP") if hosted else None) or get_remote_address()
+    app.extensions["senti_limiter"] = limiter = Limiter(client_address, app=app)
     with app.app_context():
         db.create_all()
 
+    @app.get("/health")
+    def health():
+        db.session.execute(db.text("SELECT 1"))
+        return jsonify(status="ok")
+
     @app.before_request
     def current_user():
+        g.started = monotonic()
         g.user = db.session.get(User, session["user_id"]) if "user_id" in session else None
 
     @app.after_request
     def headers(response):
+        if hosted and request.endpoint not in ("static","health"):
+            app.logger.info("method=%s endpoint=%s status=%d ms=%d", request.method,
+                            request.endpoint, response.status_code,
+                            (monotonic()-getattr(g,"started",monotonic()))*1000)
         response.headers["Cache-Control"] = "no-store"
         response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -149,7 +180,7 @@ def create_app(config=None):
     @private
     def about():
         try:
-            metrics = load_model()[1]
+            metrics = json.loads(Path(__file__).with_name("metrics.json").read_text())
         except FileNotFoundError:
             metrics = None
         from analysis_service import calibrated_model

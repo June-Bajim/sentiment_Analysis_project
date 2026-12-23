@@ -4,11 +4,15 @@ import re
 from pathlib import Path
 from functools import lru_cache
 
-import joblib
+import os
+from threading import Lock
+
+inference_lock = Lock()
 
 
 @lru_cache(maxsize=1)
 def load_model():
+    import joblib
     return joblib.load(Path(__file__).with_name("sentiment.joblib"))
 
 
@@ -67,15 +71,28 @@ NEUTRAL = re.compile(r"^(?:it(?:'s| is) )?(?:neither (?:good nor bad|bad nor goo
 
 
 def evaluate(results, field="sentiment"):
-    from sklearn.metrics import classification_report, confusion_matrix
-    pairs = [(r["expected"], r[field]) for r in results if r.get("expected")]
+    pairs = [(r["expected"],r[field]) for r in results if r.get("expected")]
     if not pairs:
         return None
-    y, pred = zip(*pairs)
-    active = [x for x in LABELS if x in y or x in pred]
-    report = classification_report(y, pred, labels=active, output_dict=True, zero_division=0)
-    return dict(total=len(y), correct=sum(a == b for a,b in pairs), report=report,
-                labels=LABELS, matrix=confusion_matrix(y, pred, labels=LABELS).tolist())
+    matrix = [[0]*len(LABELS) for label in LABELS]
+    for expected, actual in pairs:
+        matrix[LABELS.index(expected)][LABELS.index(actual)] += 1
+    report = {}
+    for i, label in enumerate(LABELS):
+        tp = matrix[i][i]
+        support = sum(matrix[i])
+        predicted = sum(row[i] for row in matrix)
+        if support + predicted:
+            report[label] = {"precision":tp / max(1,predicted), "recall":tp / max(1,support),
+                             "f1-score":2*tp/(support+predicted), "support":support}
+    correct = sum(row[i] for i,row in enumerate(matrix))
+    macro, weighted = {}, {}
+    for metric in ("precision","recall","f1-score"):
+        macro[metric] = sum(r[metric] for r in report.values())/len(report)
+        weighted[metric] = sum(r[metric]*r["support"] for r in report.values())/len(pairs)
+    macro["support"] = weighted["support"] = len(pairs)
+    report.update({"macro avg":macro, "weighted avg":weighted, "accuracy":correct/len(pairs)})
+    return dict(total=len(pairs),correct=correct,report=report,labels=LABELS,matrix=matrix)
 
 
 def legacy_analyze(rows):
@@ -119,6 +136,8 @@ def legacy_analyze(rows):
 
 def explain(model, rows, probabilities, results):
     """Rank linear feature contributions relative to the runner-up class."""
+    if hasattr(model, "explain"):
+        return model.explain(rows, probabilities, results)
     if hasattr(model, "calibrated_classifiers_"):
         model = model.calibrated_classifiers_[0].estimator
     if not hasattr(model, "steps"):
@@ -145,6 +164,10 @@ def explain(model, rows, probabilities, results):
 
 @lru_cache(maxsize=1)
 def calibrated_model():
+    if os.environ.get("SENTI_PORTABLE") == "1":
+        from portable import load
+        return load()
+    import joblib
     return joblib.load(Path(__file__).with_name("calibrated.joblib"))
 
 
@@ -160,6 +183,12 @@ def review_status(prob, text):
 
 
 def analyze(rows):
+    # Bound simultaneous NumPy allocations on the half-GB container.
+    with inference_lock:
+        return _analyze(rows)
+
+
+def _analyze(rows):
     from contextual import features, LABELS as classes
     from insights import enrich
     from scipy.special import softmax

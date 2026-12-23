@@ -99,7 +99,7 @@ def gradients(p,x,a,pool,y,class_weights):
 
 def predict_logits(p,rows):
     out = np.zeros((len(rows),4),dtype="f")
-    for ix,x,a,pool in batches(rows,p["projection"]):
+    for ix,x,a,pool in batches(rows,p["projection"],batch_size=8):
         out[ix] = forward(p,x,a,pool)[0]
     return out
 
